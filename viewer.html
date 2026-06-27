@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Viewer</title>
+  <script type="module" src="./src/document-viewer.js"></script>
+  <style>
+    html, body { height: 100%; }
+    body { margin: 0; background: #f5f7fb; font-family: system-ui, sans-serif; }
+    browser-document-viewer { display: block; width: 100%; height: 100vh; }
+  </style>
+</head>
+<body>
+  <browser-document-viewer id="viewer"></browser-document-viewer>
+
+  <script type="module">
+    const params = new URLSearchParams(window.location.search);
+    const viewer = document.getElementById('viewer');
+
+    const src = params.get('src') || params.get('api');
+    const filename = params.get('filename') || params.get('name') || '';
+    const sheet = params.get('sheet') || '';
+    const zoom = params.get('zoom') || '';
+    const credentials = params.get('credentials') || '';
+    const bearer = params.get('token') || '';
+
+    if (filename) viewer.setAttribute('filename', filename);
+    if (sheet) viewer.setAttribute('initial-sheet', sheet);
+    if (zoom) viewer.setAttribute('zoom', zoom);
+    if (credentials) viewer.setAttribute('credentials', credentials);
+
+    if (!src) {
+      viewer.showError?.('Не передан параметр src или api. Пример: viewer.html?src=/files/report.xlsx&filename=report.xlsx');
+    } else if (bearer) {
+      viewer.openApi(src, {
+        filename,
+        credentials: credentials || 'same-origin',
+        headers: { Authorization: `Bearer ${bearer}` },
+      });
+    } else {
+      viewer.openApi(src, { filename, credentials: credentials || undefined });
+    }
+  </script>
+</body>
+</html>

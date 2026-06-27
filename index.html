@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser Document Viewer Demo</title>
+  <script type="module" src="./src/document-viewer.js"></script>
+  <style>
+    body { margin: 0; padding: 10px; background: #f5f7fb; font-family: system-ui, sans-serif; }
+    .page { width: 100%; max-width: none; margin: 0; }
+    .controls { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    input[type="url"] { min-width: 320px; flex: 1; padding: 9px 10px; border: 1px solid #d0d7e2; border-radius: 8px; }
+    button { padding: 9px 12px; border: 1px solid #d0d7e2; background: #fff; border-radius: 8px; cursor: pointer; }
+    browser-document-viewer { height: calc(100vh - 74px); }
+    .controls.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="controls">
+      <input id="file" type="file" accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.ods,.docx" />
+      <input id="url" type="url" placeholder="https://site.com/file.xlsx или /files/file.docx" />
+      <button id="openUrl">Открыть URL</button>
+    </div>
+
+    <browser-document-viewer id="viewer"></browser-document-viewer>
+  </main>
+
+  <script type="module">
+    const viewer = document.getElementById('viewer');
+    const controls = document.querySelector('.controls');
+    const params = new URLSearchParams(window.location.search);
+    const srcFromQuery = params.get('src') || params.get('api');
+    const filenameFromQuery = params.get('filename') || params.get('name') || '';
+    const sheetFromQuery = params.get('sheet') || '';
+    const zoomFromQuery = params.get('zoom') || '';
+
+    if (filenameFromQuery) viewer.setAttribute('filename', filenameFromQuery);
+    if (sheetFromQuery) viewer.setAttribute('initial-sheet', sheetFromQuery);
+    if (zoomFromQuery) viewer.setAttribute('zoom', zoomFromQuery);
+
+    if (srcFromQuery) {
+      controls.classList.add('hidden');
+      viewer.openApi(srcFromQuery, { filename: filenameFromQuery });
+    }
+
+    document.getElementById('file').addEventListener('change', (event) => {
+      const file = event.target.files?.[0];
+      if (file) viewer.open(file);
+    });
+    document.getElementById('openUrl').addEventListener('click', () => {
+      const src = document.getElementById('url').value.trim();
+      if (src) viewer.openUrl(src);
+    });
+  </script>
+</body>
+</html>
